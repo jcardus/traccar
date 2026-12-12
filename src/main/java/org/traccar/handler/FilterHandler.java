@@ -153,7 +153,10 @@ public class FilterHandler extends BasePositionHandler {
         if (filterMaxSpeed != 0 && last != null) {
             double distance = position.getDouble(Position.KEY_DISTANCE);
             double time = position.getFixTime().getTime() - last.getFixTime().getTime();
-            return time > 0 && UnitsConverter.knotsFromMps(distance / (time / 1000)) > filterMaxSpeed;
+            if (time > 0 && UnitsConverter.knotsFromMps(distance / (time / 1000)) > filterMaxSpeed) {
+                return !AttributeUtil.lookup(
+                        cacheManager, Keys.FILTER_DISABLE_MAX_SPEED, position.getDeviceId());
+            }
         }
         return false;
     }

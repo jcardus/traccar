@@ -97,4 +97,39 @@ public class FilterHandlerTest extends BaseTest {
 
     }
 
+    @Test
+    public void testDisableMaxSpeedPerDevice() {
+        var config = mock(Config.class);
+        when(config.getBoolean(Keys.FILTER_ENABLE)).thenReturn(true);
+        when(config.getInteger(Keys.FILTER_MAX_SPEED)).thenReturn(500);
+
+        Device normalDevice = new Device();
+        normalDevice.setId(1);
+
+        Device unrestrictedDevice = new Device();
+        unrestrictedDevice.setId(2);
+        unrestrictedDevice.set(Keys.FILTER_DISABLE_MAX_SPEED.getKey(), true);
+
+        Position lastPosition = createPosition(new Date(1000), true, 10);
+
+        var cacheManager = mock(CacheManager.class);
+        when(cacheManager.getConfig()).thenReturn(config);
+        when(cacheManager.getObject(Device.class, 1L)).thenReturn(normalDevice);
+        when(cacheManager.getObject(Device.class, 2L)).thenReturn(unrestrictedDevice);
+        when(cacheManager.getPosition(1L)).thenReturn(lastPosition);
+        when(cacheManager.getPosition(2L)).thenReturn(lastPosition);
+
+        FilterHandler handler = new FilterHandler(config, cacheManager, null, null);
+
+        Position jumpForNormal = createPosition(new Date(2000), true, 10);
+        jumpForNormal.setDeviceId(1L);
+        jumpForNormal.set(Position.KEY_DISTANCE, 1000.0);
+        assertTrue(handler.filter(jumpForNormal));
+
+        Position jumpForUnrestricted = createPosition(new Date(2000), true, 10);
+        jumpForUnrestricted.setDeviceId(2L);
+        jumpForUnrestricted.set(Position.KEY_DISTANCE, 1000.0);
+        assertFalse(handler.filter(jumpForUnrestricted));
+    }
+
 }
