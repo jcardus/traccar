@@ -1498,6 +1498,14 @@ public final class Keys {
             List.of(KeyType.CONFIG));
 
     /**
+     * Disable Maximum Speed filter for the device.
+     */
+    public static final ConfigKey<Boolean> FILTER_DISABLE_MAX_SPEED = new BooleanConfigKey(
+            "filter.disableMaxSpeed",
+            List.of(KeyType.DEVICE),
+            false);
+
+    /**
      * Filter position if time from previous position is less than specified value in seconds.
      */
     public static final ConfigKey<Integer> FILTER_MIN_PERIOD = new IntegerConfigKey(
